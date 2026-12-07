@@ -10,12 +10,8 @@ Projeto separado do Painel de Automação Instagram WhatsApp.
 
 ## Repositório GitHub
 
-O repositório ainda não foi criado: a criação via ferramenta do GitHub falha com 403 ("Resource not accessible by integration") — a integração não tem permissão para criar repositórios, mesmo com acesso a todos os repositórios liberado. O deploy na Vercel foi feito por envio direto do arquivo, sem Git.
-
-Passo manual para ligar ao Git (quando o Samuel criar o repo):
-1. Criar o repositório manualmente em github.com/new, nome `clonador-de-site`, privado.
-2. Enviar `index.html` deste diretório para a branch `main`.
-3. Ligar o projeto Vercel `clonador-de-site` a `samuelsjl/clonador-de-site` (ou criar o projeto via Git).
+Repositório: `samuelsjl/Clonador-de-sites`, branch `main`.
+Projeto Vercel `clonador-de-site` ligado a este repositório, para futuras edições publicarem via Git.
 
 ## Limite conhecido
 
