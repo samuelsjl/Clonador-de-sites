@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Clonador de Site — Baixe qualquer site público</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#F4F5F0; --surface:#FFFFFF; --surface2:#EEF1E8; --ink:#0F1712; --muted:#5B6B5F; --line:#DDE3D6;
+  --accent:#0B8A5F; --accent2:#FF4D1C; --accent-ink:#FFFFFF; --chip:#E6F4EC; --code-bg:#0F1712; --code-ink:#D6FFEB;
+  --shadow:0 12px 32px rgba(15,23,18,.08); --radius:18px;
+}
+@media(prefers-color-scheme:dark){
+  :root{ --bg:#0B100E; --surface:#141A16; --surface2:#1A221D; --ink:#EEF5EF; --muted:#9AA99E; --line:#263029; --chip:#1C2E24; --shadow:0 12px 32px rgba(0,0,0,.35); --code-bg:#070A08; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+a{color:var(--accent)}
+button,[role="button"],select,input{font:inherit}
+button{min-height:44px}
+.top{max-width:1120px;margin:0 auto;padding:28px 18px 0}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.badge i{width:8px;height:8px;background:#2EE89B;border-radius:50%;display:block;box-shadow:0 0 0 4px rgba(46,232,155,.2)}
+h1{font-family:Archivo,sans-serif;font-size:clamp(38px,6vw,64px);line-height:.95;letter-spacing:-.03em;margin:18px 0 12px;font-weight:900}
+h1 em{font-style:normal;color:var(--accent)}
+h1 span{color:var(--accent2)}
+.lead{font-size:18px;color:var(--muted);max-width:720px;margin:0}
+.lead strong{color:var(--ink)}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 18px 40px}
+.cloner{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.cloner-head{padding:22px 22px 0}
+.cloner-head h2{margin:0;font-family:Archivo,sans-serif;font-size:22px;letter-spacing:-.02em}
+.cloner-head p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.urlbar{display:flex;gap:10px;padding:18px 22px 0;flex-wrap:wrap}
+.url-field{flex:1;min-width:260px;display:flex;align-items:center;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:0 6px 0 16px;min-height:56px}
+.url-field:focus-within{border-color:var(--accent);background:var(--surface)}
+.url-field span{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);white-space:nowrap}
+.url-field input{flex:1;border:0;background:transparent;outline:0;padding:14px 8px;font-size:16px;color:var(--ink);min-width:120px}
+.btn{border:0;cursor:pointer;border-radius:14px;padding:0 22px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-height:48px}
+.btn-primary{background:var(--accent);color:white;box-shadow:0 8px 20px rgba(11,138,95,.25)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed}
+.btn-dark{background:var(--ink);color:var(--bg)}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn-orange{background:var(--accent2);color:white}
+.examples{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px 0;align-items:center}
+.examples small{color:var(--muted);font-weight:600}
+.chip-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.chip-btn:hover{border-color:var(--accent);color:var(--accent)}
+.options{padding:18px 22px 22px;display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+@media(max-width:760px){.options{grid-template-columns:1fr}.urlbar{padding:16px 16px 0}.cloner-head,.examples{padding-left:16px;padding-right:16px}.options{padding:16px}}
+.opts-grid{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);border-radius:999px;padding:10px 14px 10px 10px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:14px;background:var(--surface);min-height:44px}
+.opt input{width:20px;height:20px;accent-color:var(--accent)}
+.opt:has(input:checked){background:var(--chip);border-color:var(--accent);color:var(--ink)}
+.select-wrap label{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+select{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:0 12px;font-weight:600}
+.progress{margin:0 22px 22px;background:var(--surface2);border:1px dashed var(--line);border-radius:16px;padding:16px;display:none}
+.progress.show{display:block}
+.progress-top{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:700}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#2EE89B);transition:width .3s}
+.log{font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.7;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:var(--muted)}
+.log b{color:var(--ink)}
+.stats{display:none;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.stats.show{display:grid}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat strong{font-family:Archivo,sans-serif;font-size:26px;display:block;line-height:1}
+.stat span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.results{display:none;margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.results.show{display:block}
+.tabs{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--surface2)}
+.tab{border:0;background:transparent;padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:700;min-height:40px}
+.tab.active{background:var(--ink);color:var(--bg)}
+.tabpane{display:none}
+.tabpane.active{display:block}
+.preview-frame{width:100%;height:520px;border:0;background:white;display:block}
+.file-list{padding:8px}
+.file-row{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid var(--line)}
+.file-row:last-child{border-bottom:0}
+.file-ic{width:42px;height:42px;border-radius:10px;background:var(--chip);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.file-meta{flex:1;min-width:0}
+.file-meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.file-meta span{font-size:12px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+.file-row button{min-height:38px;padding:0 14px;border-radius:999px}
+pre.code{margin:0;background:var(--code-bg);color:var(--code-ink);padding:18px;overflow:auto;max-height:520px;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.actions{display:flex;gap:10px;flex-wrap:wrap;padding:16px;border-top:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+@media(max-width:820px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{margin:0 0 8px;font-family:Archivo,sans-serif;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.num{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;margin-bottom:12px}
+.notice{margin-top:16px;border:1px solid #F3C99A;background:#FFF7E8;color:#5C3A00;border-radius:16px;padding:16px 18px;font-size:14px}
+@media(prefers-color-scheme:dark){.notice{background:#2A2110;color:#FFD9A0;border-color:#5A4315}}
+.footer{max-width:1120px;margin:0 auto;padding:0 18px 28px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hidden{display:none!important}
+.export-panel{border-top:1px solid var(--line);background:linear-gradient(180deg,var(--surface) 0%,var(--surface2) 100%);padding:20px}
+.export-panel h3{margin:0;font-family:Archivo,sans-serif;font-size:20px;letter-spacing:-.02em}
+.export-panel>p{margin:6px 0 16px;color:var(--muted);font-size:14px;max-width:760px}
+.export-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.export-grid{grid-template-columns:1fr}}
+.export-card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.export-card strong{font-size:15px;display:flex;align-items:center;gap:8px}
+.export-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5;flex:1}
+.export-card .btn{width:100%;justify-content:center}
+.export-steps{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.export-steps h4{margin:0 0 10px;font-size:14px}
+.export-steps ol{margin:0;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.7}
+.export-steps ol b{color:var(--ink)}
+.export-steps code{font-family:"JetBrains Mono",monospace;font-size:12px;background:var(--surface2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--ink)}
+.mini-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mini-actions .btn{min-height:40px;padding:0 14px;font-size:13.5px;border-radius:999px}
+.code-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0B120E;color:#D6FFEB;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+.code-toolbar span{font-family:"JetBrains Mono",monospace;font-size:12px;opacity:.85}
+.code-toolbar .btn{min-height:38px;padding:0 14px;font-size:13px;border-radius:999px}
+.file-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.file-actions button{min-height:38px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 16px 36px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ===== Chave de acesso (mesma dos dois projetos) + Sair ===== */
+body.is-locked{overflow:hidden}
+body.is-locked header.top,body.is-locked main.wrap,body.is-locked footer.footer{display:none!important}
+.gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+body:not(.is-locked) .gate{display:none!important}
+.gate-card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:32px 28px 28px;text-align:left}
+.gate-lock{width:52px;height:52px;border-radius:16px;background:var(--ink);color:var(--bg);display:grid;place-items:center;margin-bottom:18px}
+.gate-lock svg{width:26px;height:26px;display:block}
+.gate-card h2{margin:0;font-family:Archivo,sans-serif;font-size:28px;line-height:1.05;letter-spacing:-.02em}
+.gate-card>p{margin:10px 0 0;color:var(--muted);font-size:15px}
+.gate-form{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.gate-form label{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.gate-input{width:100%;min-height:56px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface2);padding:0 16px;font-size:20px;letter-spacing:.35em;color:var(--ink);outline:0}
+.gate-input:focus{border-color:var(--accent);background:var(--surface)}
+.gate-error{margin:2px 0 0;background:#FDECEA;color:#8A1F14;border:1px solid #F5C6C0;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+@media(prefers-color-scheme:dark){.gate-error{background:#2E1713;color:#FFB4A6;border-color:#5A2B22}}
+.gate-btn{width:100%;min-height:54px;font-size:16px;margin-top:4px}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logout-btn{min-height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:800;background:var(--surface);border:1.5px solid var(--line);display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--ink)}
+.logout-btn svg{width:18px;height:18px;flex-shrink:0}
+.logout-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+.logout-section{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logout-section strong{font-family:Archivo,sans-serif;font-size:18px;display:block}
+.logout-section p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.saved-panel{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.saved-head{padding:20px 20px 6px}
+.saved-head h3{margin:0;font-family:Archivo,sans-serif;font-size:22px;letter-spacing:-.02em}
+.saved-head p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.saved-empty{padding:6px 20px 20px;color:var(--muted);font-size:14.5px}
+.saved-row{display:flex;gap:14px;align-items:flex-start;padding:16px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.saved-ic{width:46px;height:46px;border-radius:12px;background:var(--chip);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.saved-meta{flex:1;min-width:220px}
+.saved-meta strong{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-meta a{font-family:"JetBrains Mono",monospace;font-size:12.5px;word-break:break-all}
+.saved-meta span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.saved-actions{display:flex;gap:8px;flex-wrap:wrap}
+.saved-actions .btn{min-height:40px;padding:0 14px;font-size:13.5px;border-radius:999px}
+.logout-big{min-height:52px;padding:0 26px;font-size:16px;background:var(--accent2);color:#fff;border:0;box-shadow:0 8px 20px rgba(255,77,28,.25)}
+.logout-big:hover{border-color:transparent;color:#fff;filter:brightness(1.05)}
+</style>
+</head>
+<body class="is-locked">
+<div class="gate" id="accessGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-card">
+    <div class="gate-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+    <h2 id="gateTitle">Acesso com chave</h2>
+    <p>Digite a chave de acesso para entrar no Clonador de Site. É uma trava de uso neste aparelho, para uso casual — não é login de servidor.</p>
+    <form class="gate-form" id="gateForm" autocomplete="off">
+      <label for="gateInput">Chave de acesso</label>
+      <input class="gate-input" id="gateInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" aria-describedby="gateError">
+      <p class="gate-error" id="gateError" hidden>Chave incorreta. Confira e tente novamente.</p>
+      <button class="btn btn-primary gate-btn" type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<header class="top">
+  <div class="top-row">
+    <div class="badge"><i></i> Modo forçado ativado • Até com bloqueio</div>
+    <button class="logout-btn" id="logoutBtn" type="button" aria-label="Sair e voltar para a tela da chave de acesso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>Sair</button>
+  </div>
+  <h1>Clone qualquer<br>site <em>público</em> — <span>mesmo bloqueado.</span></h1>
+  <p class="lead">Cole a URL e ele faz <strong>9 tentativas de acesso</strong> (direto, proxies e arquivo público) e, na recriação, usa o leitor de conteúdo. Se o site bloquear tudo, ele <strong>copia o conteúdo visível e recria o site do zero</strong> — você sempre sai com um .ZIP pronto pra abrir offline.</p>
+</header>
+
+<main class="wrap">
+  <section class="cloner" id="cloner">
+    <div class="cloner-head">
+      <h2>Qual site você quer clonar?</h2>
+      <p>Com o <b>Modo Forçado</b> ligado, ele não desiste no primeiro bloqueio: troca de rota, tenta a versão arquivada e, se precisar, recria a página do zero a partir do conteúdo público.</p>
+    </div>
+
+    <form id="cloneForm" class="urlbar">
+      <label class="url-field">
+        <span>https://</span>
+        <input id="urlInput" type="text" inputmode="url" placeholder="exemplo.com.br ou cole a URL completa" autocomplete="off" required>
+      </label>
+      <button class="btn btn-primary" type="submit" id="cloneBtn">⬇ Clonar site</button>
+    </form>
+
+    <div class="examples">
+      <small>Testar com:</small>
+      <button class="chip-btn" data-url="https://example.com">example.com</button>
+      <button class="chip-btn" data-url="https://pt.wikipedia.org/wiki/Internet">wikipedia.org</button>
+      <button class="chip-btn" data-url="https://info.cern.ch">info.cern.ch</button>
+    </div>
+
+    <div class="options">
+      <div>
+        <div class="select-wrap"><label>O que incluir no clone</label></div>
+        <div class="opts-grid">
+          <label class="opt"><input type="checkbox" id="optCss" checked> CSS / Estilos</label>
+          <label class="opt"><input type="checkbox" id="optImages" checked> Imagens</label>
+          <label class="opt"><input type="checkbox" id="optJs" checked> JavaScript</label>
+          <label class="opt"><input type="checkbox" id="optFonts" checked> Fontes</label>
+          <label class="opt"><input type="checkbox" id="optForce" checked> 🔓 Forçar clone — tentar todas as rotas</label>
+          <label class="opt"><input type="checkbox" id="optRecreate" checked> 🧱 Se bloquear, recriar do zero</label>
+          <label class="opt"><input type="checkbox" id="optSingleFile" checked> 📄 Também gerar versão arquivo único</label>
+        </div>
+        <p style="margin:10px 0 0;color:var(--muted);font-size:13px">As URLs são reescritas para caminhos locais. No modo forçado são 9 tentativas de acesso: direto, 7 por proxy/cache e a versão arquivada (Wayback Machine). Se todas falharem, o leitor de conteúdo entra na recriação do zero.</p>
+      </div>
+      <div class="select-wrap">
+        <label for="depthSelect">Profundidade da cópia</label>
+        <select id="depthSelect">
+          <option value="0" selected>Só a página inicial — mais rápido</option>
+          <option value="1">Página + links internos (até 8 páginas)</option>
+          <option value="2">Site maior (até 20 páginas internas)</option>
+        </select>
+        <p style="margin:8px 0 0;color:var(--muted);font-size:13px">Páginas internas só do mesmo domínio. Links externos não são seguidos.</p>
+      </div>
+    </div>
+
+    <div class="progress" id="progressBox">
+      <div class="progress-top"><span id="progressLabel">Preparando…</span><span id="progressPct">0%</span></div>
+      <div class="bar"><i id="progressBar"></i></div>
+      <div class="log" id="logBox"></div>
+    </div>
+  </section>
+
+  <div class="stats" id="statsBox">
+    <div class="stat"><strong id="statFiles">0</strong><span>Arquivos</span></div>
+    <div class="stat"><strong id="statSize">0 KB</strong><span>Tamanho total</span></div>
+    <div class="stat"><strong id="statPages">1</strong><span>Páginas</span></div>
+    <div class="stat"><strong id="statTime">0s</strong><span>Tempo</span></div>
+  </div>
+
+  <section class="results" id="resultsBox">
+    <div class="tabs">
+      <button class="tab active" data-tab="preview">👁 Preview do clone</button>
+      <button class="tab" data-tab="files">📁 Arquivos <span id="fileCountBadge"></span></button>
+      <button class="tab" data-tab="code">&lt;/&gt; Código HTML</button>
+    </div>
+    <div class="tabpane active" id="pane-preview">
+      <iframe class="preview-frame" id="previewFrame" title="Preview do site clonado" sandbox=""></iframe>
+      <p style="padding:12px 16px;margin:0;color:var(--muted);font-size:13px;border-top:1px solid var(--line)">Preview com CSS embutido. Alguns scripts e vídeos externos podem não carregar aqui — no ZIP baixado eles ficam como arquivos locais.</p>
+    </div>
+    <div class="tabpane" id="pane-files"><div class="file-list" id="fileList"></div></div>
+    <div class="tabpane" id="pane-code">
+      <div class="code-toolbar">
+        <span>index.html — código completo do clone (a cópia pega tudo, sem corte)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="copyHtmlBtn2" type="button">📋 Copiar código completo</button>
+          <button class="btn btn-outline" id="downloadHtmlBtn2" type="button" style="background:#fff;color:#111;border-color:#fff">Baixar index.html</button>
+        </div>
+      </div>
+      <pre class="code" id="codeBox"></pre>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="downloadZipBtn">📦 Baixar ZIP completo</button>
+      <button class="btn btn-dark" id="downloadHtmlBtn">Baixar só o HTML</button>
+      <button class="btn btn-outline" id="copyHtmlBtn">📋 Copiar HTML completo</button>
+      <button class="btn btn-outline" id="downloadSingleBtn">📄 Baixar arquivo único</button>
+      <a class="btn btn-outline" id="openOriginalBtn" href="#" target="_blank" rel="noopener">Abrir site original ↗</a>
+    </div>
+
+    <div class="export-panel" id="exportPanel">
+      <h3>Levar tudo pra desenvolver em outro lugar</h3>
+      <p>É assim que você continua esse site do zero em outro editor ou com outro desenvolvedor: pegue o <b>ZIP</b> ou <b>copie o código</b>, abra a pasta no editor e modifique o que quiser — HTML, CSS, imagens e scripts já vêm separados e com os caminhos locais prontos.</p>
+
+      <div class="export-grid">
+        <div class="export-card">
+          <strong>📦 1. ZIP completo — recomendado</strong>
+          <p>Tudo de uma vez: <b>index.html + assets/ (css, js, img, fonts) + páginas internas</b> e um LEIA-ME com as instruções. É o pacote pra entregar pra outro desenvolvedor ou subir em outro projeto.</p>
+          <button class="btn btn-primary" id="exportZipBtn" type="button">Baixar ZIP com tudo</button>
+        </div>
+        <div class="export-card">
+          <strong>📋 2. Copiar o código</strong>
+          <p>Copia o HTML completo da página principal pra área de transferência. Cole direto num arquivo <b>index.html</b> novo, no CodePen, no VS Code ou em qualquer construtor e continue dali.</p>
+          <button class="btn btn-dark" id="exportCopyHtmlBtn" type="button">Copiar HTML completo</button>
+          <div class="mini-actions">
+            <button class="btn btn-outline" id="copyCssBtn" type="button">Copiar todo o CSS</button>
+            <button class="btn btn-outline" id="copyJsBtn" type="button">Copiar todo o JS</button>
+            <button class="btn btn-outline" id="copyAllTextBtn" type="button">Copiar tudo (HTML + CSS + JS)</button>
+          </div>
+        </div>
+        <div class="export-card">
+          <strong>📄 3. Arquivo único</strong>
+          <p>Uma versão com o CSS embutido num <b>único .html</b> — a forma mais rápida de começar do zero: um arquivo só, fácil de colar, testar e editar sem se preocupar com pastas.</p>
+          <button class="btn btn-outline" id="exportSingleBtn" type="button">Baixar arquivo único (.html)</button>
+          <button class="btn btn-outline" id="copySingleBtn" type="button">Copiar arquivo único</button>
+        </div>
+        <div class="export-card">
+          <strong>🗂️ 4. Arquivo por arquivo</strong>
+          <p>Na aba <b>Arquivos</b> cada item tem <b>Baixar</b> e, quando é texto (HTML/CSS/JS), também <b>Copiar</b> — pra você pegar só o que precisa e montar seu projeto peça por peça.</p>
+          <button class="btn btn-outline" id="exportStructureBtn" type="button">Copiar lista / estrutura de arquivos</button>
+          <button class="btn btn-outline" id="goFilesBtn" type="button">Ver arquivos do clone ↑</button>
+        </div>
+      </div>
+
+      <div class="export-steps">
+        <h4>Como continuar em outro desenvolvedor / editor</h4>
+        <ol>
+          <li>Toque em <b>Baixar ZIP com tudo</b> e extraia a pasta no computador.</li>
+          <li>Abra a pasta extraída no seu editor — por exemplo <code>VS Code</code>, Cursor ou outro — pelo menu <b>File → Open Folder</b>.</li>
+          <li>Edite o <code>index.html</code> e os arquivos em <code>assets/css/</code>, <code>assets/js/</code> e <code>assets/img/</code>. Os links já apontam pros arquivos locais.</li>
+          <li>Pra começar um projeto novo a partir dele: crie uma pasta vazia, cole o <code>index.html</code> (copiado ou do ZIP) e a pasta <code>assets/</code> dentro — é sua base pra criar, modificar e alterar o que quiser.</li>
+          <li>Quando terminar, publique essa mesma pasta/ZIP onde quiser (outro host, GitHub, Vercel, Netlify…) — não precisa deste clonador pra rodar.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="saved-panel" id="savedPanel" aria-label="Sites clonados salvos">
+    <div class="saved-head">
+      <h3>📚 Sites clonados salvos</h3>
+      <p>Todo site que você clonar fica guardado nesta lista. Abra o preview funcionando, baixe o ZIP de novo ou continue editando — sem precisar clonar outra vez. A lista fica neste aparelho enquanto a página estiver aberta; pra guardar pra sempre, baixe o ZIP do clone.</p>
+    </div>
+    <p class="saved-empty" id="savedEmpty">Nenhum site clonado ainda. Clone o primeiro site acima e ele aparece aqui automaticamente.</p>
+    <div id="savedList"></div>
+  </section>
+
+  <div class="grid3">
+    <article class="card"><div class="num">1</div><h3>Cole a URL</h3><p>Qualquer site público: landing page, portfólio, loja, blog ou página de referência que você quer guardar ou estudar.</p></article>
+    <article class="card"><div class="num">2</div><h3>Nós baixamos tudo</h3><p>O clonador busca o HTML e varre CSS, JS, imagens e fontes ligadas à página, baixando cada arquivo pelo navegador.</p></article>
+    <article class="card"><div class="num">3</div><h3>Copie tudo e continue em outro lugar</h3><p>Baixe o <b>ZIP completo</b>, copie o <b>código inteiro</b> ou pegue o <b>arquivo único</b> e leve pra outro editor/desenvolvedor. A partir dele você cria um projeto novo, modifica e altera o que quiser.</p></article>
+  </div>
+
+  <div class="grid3">
+    <article class="card"><h3>🔓 Como ele vence o bloqueio</h3><p>1) Tenta direto e por 6 proxies diferentes. 2) Detecta página de Cloudflare/anti-robô e troca de rota sozinho. 3) Busca a cópia arquivada no Wayback Machine. 4) Extrai o conteúdo pelo leitor público e pelo Microlink.</p></article>
+    <article class="card"><h3>🧱 Se bloquear tudo, recria</h3><p>Quando nenhuma rota libera o código original, ele monta um site novo do zero com o título, textos, links e imagens públicas que conseguiu extrair — estrutura limpa, responsiva e pronta pra você editar e publicar.</p></article>
+    <article class="card"><h3>⚖️ Limite real</h3><p>Conteúdo atrás de login, senha ou paywall não é público — nenhuma ferramenta acessa sem suas credenciais. Nesses casos a recriação usa só o que é visível sem login. Use clones como estudo/backup/base, sem republicar marca ou conteúdo de terceiros como seu.</p></article>
+  </div>
+
+  <div class="notice"><strong>Como funciona?</strong> Tudo roda no seu navegador. As rotas são serviços públicos de leitura/cache (AllOrigins, CodeTabs, CorsProxy, Cors.lol, CorsFix, Wayback Machine, leitor Jina e Microlink) que recebem a URL que você informou. O ZIP é gerado e salvo no seu aparelho. Com “Recriar do zero” ligado, o clonador <b>sempre entrega um ZIP</b> — clone fiel quando consegue o código, recriação quando o site bloqueia.</div>
+
+  <section class="logout-section" aria-label="Sair do clonador">
+    <div>
+      <strong>Sair do clonador</strong>
+      <p>Bloqueia o acesso neste aparelho e volta para a tela da chave de acesso.</p>
+    </div>
+    <button class="logout-btn logout-big" id="logoutBtnBottom" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>Sair do clonador</button>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer class="footer"><span>Clonador de Site — feito para Samuel • Modo forçado com 9 tentativas de acesso + recriação do zero. As rotas públicas recebem a URL informada; o ZIP final é gerado e salvo no seu aparelho.</span><span>ZIP gerado com JSZip no navegador</span></footer>
+
+<script>
+var state = {
+  files: [], // {path, blob, size, type, url}
+  fileMap: {}, // original absolute url -> local path
+  mainHtml: "",
+  mainUrl: "",
+  domain: "",
+  zipBlob: null,
+  startTime: 0,
+  pagesCount: 1
+};
+
+function $(id){ return document.getElementById(id); }
+function formatBytes(b){
+  if(b<1024) return b+" B";
+  if(b<1024*1024) return (b/1024).toFixed(1).replace(".",",")+" KB";
+  return (b/(1024*1024)).toFixed(2).replace(".",",")+" MB";
+}
+function log(msg, bold){
+  var box=$("logBox");
+  var line=document.createElement("div");
+  if(bold) line.innerHTML="<b>"+msg+"</b>"; else line.textContent=msg;
+  box.appendChild(line);
+  box.scrollTop=box.scrollHeight;
+}
+var toastTimer=null;
+function showToast(msg){
+  var t=$("toast"); if(!t) return;
+  t.textContent=msg; t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); },2600);
+}
+async function copyText(text, successMsg){
+  if(!text){ showToast("Nada para copiar ainda — clone um site primeiro."); return false; }
+  try{ await navigator.clipboard.writeText(text); showToast(successMsg||"✓ Copiado! Cole onde quiser desenvolver."); return true; }
+  catch(e){
+    try{
+      var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); showToast(successMsg||"✓ Copiado!"); return true;
+    }catch(e2){ showToast("Não consegui copiar automaticamente — abra a aba Código, selecione tudo e copie."); return false; }
+  }
+}
+function downloadBlob(blob, filename){
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},3000);
+}
+function isTextFile(f){
+  var p=(f.path||"").toLowerCase(); var t=(f.type||"").toLowerCase();
+  return /\.(html?|css|js|mjs|txt|json|svg|xml)$/.test(p) || t.indexOf("text/")===0 || t.indexOf("javascript")>-1 || t.indexOf("json")>-1 || t.indexOf("svg")>-1;
+}
+async function getSingleFileHtml(){
+  var single=state.files.filter(function(f){ return f.path==="site-arquivo-unico.html"; })[0];
+  if(single){ try{ return await single.blob.text(); }catch(e){} }
+  if(state.mainHtml){
+    try{ return await buildPreviewHtml(state.mainHtml, state.mainUrl); }catch(e){ return state.mainHtml; }
+  }
+  return "";
+}
+async function getAllCssText(){
+  var parts=[]; var cssFiles=state.files.filter(function(f){ return f.path.indexOf("assets/css/")===0 || (f.path||"").toLowerCase().endsWith(".css"); });
+  for(var i=0;i<cssFiles.length;i++){ try{ parts.push("/* ===== "+cssFiles[i].path+" ===== */\n"+await cssFiles[i].blob.text()); }catch(e){} }
+  return parts.join("\n\n");
+}
+async function getAllJsText(){
+  var parts=[]; var jsFiles=state.files.filter(function(f){ return f.path.indexOf("assets/js/")===0 || /\.(js|mjs)$/i.test(f.path||""); });
+  for(var i=0;i<jsFiles.length;i++){ try{ parts.push("// ===== "+jsFiles[i].path+" =====\n"+await jsFiles[i].blob.text()); }catch(e){} }
+  return parts.join("\n\n");
+}
+function getStructureText(){
+  var all=[{path:"index.html", size:new Blob([state.mainHtml||""]).size}].concat(state.files);
+  var lines=["Clone de: "+(state.mainUrl||""), "Total: "+all.length+" arquivos", ""];
+  all.forEach(function(f){ lines.push(f.path+"  ("+formatBytes(f.size)+")"); });
+  lines.push("", "Estrutura:", "index.html", "assets/", "  css/", "  js/", "  img/", "  fonts/", "pages/  (se houver páginas internas)", "site-arquivo-unico.html  (versão em 1 arquivo, se gerada)");
+  return lines.join("\n");
+}
+function setProgress(pct,label){
+  $("progressBar").style.width=pct+"%";
+  $("progressPct").textContent=Math.round(pct)+"%";
+  if(label) $("progressLabel").textContent=label;
+}
+function normalizeUrl(raw){
+  raw=(raw||"").trim();
+  if(!raw) return "";
+  if(!/^https?:\/\//i.test(raw)) raw="https://"+raw.replace(/^\/\//,"");
+  try{ return new URL(raw).href; }catch(e){ return ""; }
+}
+function sanitizeName(name){
+  name=name.split("?")[0].split("#")[0];
+  var parts=name.split("/"); var last=parts[parts.length-1]||"file";
+  last=last.replace(/[^a-zA-Z0-9._-]/g,"_");
+  if(!last || last==="_") last="file_"+Math.random().toString(36).slice(2,8);
+  return last;
+}
+function uniquePath(folder, filename){
+  var base=filename, ext="", dot=filename.lastIndexOf(".");
+  if(dot>0){ base=filename.slice(0,dot); ext=filename.slice(dot); }
+  var candidate=folder+filename, i=1;
+  var existing={}; state.files.forEach(function(f){ existing[f.path]=true; });
+  while(existing[candidate]){ candidate=folder+base+"-"+i+ext; i++; }
+  return candidate;
+}
+function fetchTimeout(url, ms, opts){
+  var ctrl=new AbortController(); var timer=setTimeout(function(){try{ctrl.abort()}catch(e){}}, ms||12000);
+  var o=opts||{}; o.signal=ctrl.signal;
+  return fetch(url,o).finally(function(){clearTimeout(timer)});
+}
+function isBlockedHtml(text, url){
+  if(!text) return true;
+  var t=text.toLowerCase();
+  if(text.length<9000 && (t.indexOf("just a moment")>-1||t.indexOf("checking your browser")>-1||t.indexOf("cf-chl-")>-1||t.indexOf("challenges.cloudflare.com")>-1||t.indexOf("attention required")>-1||t.indexOf("verify you are human")>-1||t.indexOf("are you a robot")>-1||t.indexOf("enable javascript and cookies")>-1||t.indexOf("blocked by cloudflare")>-1)) return true;
+  if(t.indexOf("<title>just a moment")>-1||t.indexOf("<title>attention required")>-1||t.indexOf("<title>access denied")>-1 && text.length<6000) return true;
+  return false;
+}
+function looksLikeHtml(text){ return text && (text.toLowerCase().indexOf("<html")>-1||text.toLowerCase().indexOf("<!doctype")>-1||text.toLowerCase().indexOf("<body")>-1||text.toLowerCase().indexOf("<head")>-1); }
+function getProxyAttempts(url){
+  var enc=encodeURIComponent(url);
+  return [
+    {name:"Direto", url:url, direct:true},
+    {name:"AllOrigins", url:"https://api.allorigins.win/raw?url="+enc},
+    {name:"CodeTabs", url:"https://api.codetabs.com/v1/proxy?quest="+enc},
+    {name:"CorsProxy.io", url:"https://corsproxy.io/?url="+enc},
+    {name:"Cors.lol", url:"https://api.cors.lol/?url="+enc},
+    {name:"CorsFix", url:"https://proxy.corsfix.com/?"+enc},
+    {name:"AllOrigins JSON", url:"https://api.allorigins.win/get?url="+enc, json:true},
+    {name:"WhateverOrigin", url:"https://proxy.cors.sh/"+url, headers:{"x-cors-api-key":"temporary"}},
+    {name:"Wayback Machine (arquivo público)", url:"https://web.archive.org/web/2id_/"+url}
+  ];
+}
+function urlVariants(url){
+  var out=[url]; try{
+    var u=new URL(url);
+    var alt=new URL(url); alt.protocol=(u.protocol==="https:")?"http:":"https:"; out.push(alt.href);
+    var w=new URL(url); if(w.hostname.indexOf("www.")===0) w.hostname=w.hostname.slice(4); else w.hostname="www."+w.hostname; out.push(w.href);
+  }catch(e){} return out;
+}
+async function fetchWithProxy(url, asBlob, quiet){
+  var attempts=getProxyAttempts(url);
+  if(asBlob) attempts=attempts.slice(0,5); // assets: rotas rápidas, sem travar em 9 tentativas por arquivo
+  var lastErr=null;
+  for(var i=0;i<attempts.length;i++){
+    var a=attempts[i];
+    try{
+      if(!quiet && !asBlob) log("  → tentando via "+a.name+"…");
+      var res=await fetchTimeout(a.url, asBlob?9000:14000, a.headers?{headers:a.headers}:{});
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      if(asBlob){ var b=await res.blob(); if(b.size===0) throw new Error("vazio"); if(b.type && b.type.indexOf("text/html")>-1 && b.size<9000){ var bt=await b.text(); if(isBlockedHtml(bt,url)) throw new Error("página de bloqueio"); return new Blob([bt],{type:b.type}); } return b; }
+      var t=await res.text();
+      if(a.json){ try{ var j=JSON.parse(t); t=j.contents||t; }catch(e){} }
+      if(!t) throw new Error("vazio");
+      if(isBlockedHtml(t,url)) throw new Error("bloqueio anti-robô detectado");
+      if(!asBlob && !looksLikeHtml(t) && t.length<400) throw new Error("resposta não é HTML");
+      if(!quiet) log("  ✓ conseguiu via "+a.name);
+      return t;
+    }catch(e){ lastErr=e; if(!quiet) log("  ↳ "+a.name+" falhou: "+(e.message||e)); }
+  }
+  throw lastErr||new Error("Falha ao buscar "+url);
+}
+async function fetchMainHtmlRobust(url){
+  // 1) proxies on original + variants
+  var variants = ($("optForce") && $("optForce").checked) ? urlVariants(url) : [url];
+  for(var v=0; v<variants.length; v++){
+    if(v>0) log("Tentando variação do endereço: "+variants[v], true);
+    try{ var html=await fetchWithProxy(variants[v], false); return {html:html, sourceUrl:variants[v], via:"clone direto"}; }catch(e){ log("Variação falhou, próxima rota…"); }
+  }
+  // 2) Wayback latest snapshot explicit
+  try{
+    log("Buscando cópia arquivada no Wayback Machine…", true);
+    var wb="https://web.archive.org/web/20240000000000id_/"+url;
+    var r=await fetchTimeout(wb,15000); if(r.ok){ var wt=await r.text(); if(wt && !isBlockedHtml(wt,url) && looksLikeHtml(wt)) return {html:wt, sourceUrl:url, via:"Wayback Machine"}; }
+  }catch(e){}
+  throw new Error("Todas as rotas diretas bloquearam");
+}
+function escHtml(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+async function fetchJinaText(url){
+  var readerUrl="https://r.jina.ai/"+url;
+  try{ var rr=await fetchTimeout(readerUrl,15000); if(rr.ok){ var tx=await rr.text(); if(tx && tx.length>120 && !isBlockedHtml(tx,url)) return tx; } }catch(e){}
+  try{ var tx2=await fetchWithProxy(readerUrl,false,true); if(tx2 && tx2.length>120) return tx2; }catch(e){}
+  return "";
+}
+async function fetchMicrolink(url){
+  try{
+    var r=await fetchTimeout("https://api.microlink.io/?url="+encodeURIComponent(url)+"&meta=true&screenshot=false",12000);
+    if(!r.ok) return null; var j=await r.json(); return (j && j.data) ? j.data : null;
+  }catch(e){ return null; }
+}
+function safeHttpUrl(u){ if(!u) return ""; u=(""+u).trim(); return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : ""; }
+function markdownToHtml(md, baseUrl, meta){
+  var lines=(md||"").split("\n"); var out=[]; var title=(meta&&meta.title)||""; var imgs=[];
+  var imgRe=/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, m;
+  while((m=imgRe.exec(md))!==null){ var iu=safeHttpUrl(m[2]); if(iu) imgs.push({alt:m[1],src:iu}); }
+  lines.forEach(function(rawLine){
+    var raw=rawLine.trim(); if(!raw) return;
+    if(raw.indexOf("Title:")===0){ if(!title) title=raw.slice(6).trim(); return; }
+    if(raw.indexOf("URL Source:")===0||raw.indexOf("Markdown Content:")===0||raw.indexOf("Published Time:")===0) return;
+    // Determine heading level from the RAW line, then escape EVERYTHING before building markup.
+    // Extracted content is untrusted: no raw HTML line is ever passed through.
+    var level=0, prefixLen=0;
+    if(raw.indexOf("### ")===0){ level=3; prefixLen=4; } else if(raw.indexOf("## ")===0){ level=2; prefixLen=3; } else if(raw.indexOf("# ")===0){ level=1; prefixLen=2; }
+    var isBullet=(raw.indexOf("- ")===0||raw.indexOf("* ")===0);
+    if(level) raw=raw.slice(prefixLen); else if(isBullet) raw=raw.slice(2);
+    var s=escHtml(raw);
+    s=s.replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g,function(all,alt,src){ var u=safeHttpUrl(src.replace(/&amp;/g,"&")); return u ? '<img src="'+escHtml(u)+'" alt="'+alt+'" loading="lazy" style="max-width:100%;border-radius:14px;margin:14px 0">' : alt; });
+    s=s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,function(all,label,href){ var u=safeHttpUrl(href.replace(/&amp;/g,"&")); return u ? '<a href="'+escHtml(u)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>' : label; });
+    s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+    if(level===3) out.push("<h3>"+s+"</h3>");
+    else if(level===2) out.push("<h2>"+s+"</h2>");
+    else if(level===1) out.push("<h1>"+s+"</h1>");
+    else if(isBullet) out.push("<p>• "+s+"</p>");
+    else out.push("<p>"+s+"</p>");
+  });
+  return {title:title, body:out.join("\n"), images:imgs};
+}
+async function recreateFromScratch(url, reason){
+  log("🧱 MODO RECRIAÇÃO DO ZERO ativado — copiando o conteúdo público e montando um site novo…", true);
+  var jinaText=""; var meta=null;
+  try{ jinaText=await fetchJinaText(url); if(jinaText) log("✓ Conteúdo extraído pelo leitor público ("+formatBytes(new Blob([jinaText]).size)+")"); }catch(e){}
+  try{ meta=await fetchMicrolink(url); if(meta) log("✓ Título/descrição/imagem obtidos via Microlink"); }catch(e){}
+  var parsed=markdownToHtml(jinaText||"", url, meta);
+  var title=parsed.title || (meta&&(meta.title||meta.publisher)) || "";
+  if(!title){ try{ title=new URL(url).hostname.replace("www.",""); }catch(e){ title="Site recriado"; } }
+  var desc=(meta&&meta.description)||"";
+  var hero=safeHttpUrl((meta&&meta.image&&meta.image.url)||(parsed.images[0]&&parsed.images[0].src)||"");
+  var logo=safeHttpUrl((meta&&meta.logo&&meta.logo.url)||"");
+  var bodyHtml=parsed.body;
+  if(!bodyHtml || bodyHtml.length<200){
+    bodyHtml="<p>"+escHtml(desc||"Conteúdo público extraído de "+url)+"</p>"+(hero?'<img src="'+escHtml(hero)+'" alt="" style="max-width:100%;border-radius:16px">':"")+"<p>Esta versão foi recriada do zero porque o site original bloqueou a cópia direta do código. O texto e as imagens públicas foram reaproveitados numa estrutura nova, limpa e editável.</p>";
+  }
+  var domain=""; try{domain=new URL(url).hostname}catch(e){}
+  var html="<!doctype html>\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+escHtml(title)+"</title><meta name=\"description\" content=\""+escHtml(desc)+"\"><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;color:#111;line-height:1.65;background:#fff}header{padding:28px 20px;border-bottom:1px solid #eee}.wrap{max-width:860px;margin:0 auto;padding:24px 20px 48px}h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em}h2{margin-top:32px}img{height:auto}a{color:#0B8A5F}.hero{width:100%;border-radius:18px;margin:18px 0}.badge{display:inline-block;background:#111;color:#fff;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.cta{display:inline-block;background:#0B8A5F;color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:700;margin-top:14px}footer{border-top:1px solid #eee;padding:18px 20px;color:#666;font-size:13px}</style></head><body>"
+    +"<header><div class=\"wrap\" style=\"padding:0\"><span class=\"badge\">Site recriado do zero</span>"+(logo?'<img src="'+escHtml(logo)+'" alt="" style="height:36px;display:block;margin:14px 0">':"")+"<h1>"+escHtml(title)+"</h1>"+(desc?"<p style=\"font-size:18px;color:#444\">"+escHtml(desc)+"</p>":"")+'<a class="cta" href="'+escHtml(url)+'" target="_blank" rel="noopener">Ver site original ↗</a></div></header>'
+    +"<main class=\"wrap\">"+(hero?'<img class="hero" src="'+escHtml(hero)+'" alt="">':"")+bodyHtml+"</main>"
+    +"<footer><div class=\"wrap\" style=\"padding:0\">Recriado com Clonador de Site em "+new Date().toLocaleString("pt-BR")+" a partir do conteúdo público de "+escHtml(url)+(reason?" • Motivo: "+escHtml(reason):"")+". Edite este arquivo livremente como base do seu projeto.</div></footer></body></html>";
+  return {html:html, title:title, hero:hero};
+}
+
+function extToFolder(url, contentType){
+  var u=url.toLowerCase().split("?")[0];
+  if(u.endsWith(".css")) return "assets/css/";
+  if(u.endsWith(".js")||u.endsWith(".mjs")) return "assets/js/";
+  if(/\.(png|jpe?g|gif|webp|svg|ico|avif|bmp)$/.test(u)) return "assets/img/";
+  if(/\.(woff2?|ttf|otf|eot)$/.test(u)) return "assets/fonts/";
+  if(contentType){
+    if(contentType.indexOf("text/css")>-1) return "assets/css/";
+    if(contentType.indexOf("javascript")>-1) return "assets/js/";
+    if(contentType.indexOf("image/")>-1) return "assets/img/";
+    if(contentType.indexOf("font")>-1) return "assets/fonts/";
+  }
+  return "assets/other/";
+}
+function iconFor(path){
+  if(path.endsWith(".html")) return "🌐";
+  if(path.indexOf("/css/")>-1) return "🎨";
+  if(path.indexOf("/js/")>-1) return "⚡";
+  if(path.indexOf("/img/")>-1) return "🖼️";
+  if(path.indexOf("/fonts/")>-1) return "🔤";
+  return "📄";
+}
+
+async function downloadAsset(absUrl, baseUrl){
+  if(state.fileMap[absUrl]) return state.fileMap[absUrl];
+  // skip data: and blob:
+  if(absUrl.indexOf("data:")===0 || absUrl.indexOf("blob:")===0) return absUrl;
+  try{
+    var blob=await fetchWithProxy(absUrl, true);
+    var folder=extToFolder(absUrl, blob.type);
+    var filename=sanitizeName(absUrl);
+    // fix extension from content type if missing
+    if(filename.indexOf(".")===-1){
+      if(blob.type.indexOf("css")>-1) filename+=".css";
+      else if(blob.type.indexOf("javascript")>-1) filename+=".js";
+      else if(blob.type.indexOf("png")>-1) filename+=".png";
+      else if(blob.type.indexOf("jpeg")>-1) filename+=".jpg";
+      else if(blob.type.indexOf("svg")>-1) filename+=".svg";
+    }
+    var localPath=uniquePath(folder, filename);
+    state.files.push({path:localPath, blob:blob, size:blob.size, type:blob.type||"", url:absUrl});
+    state.fileMap[absUrl]=localPath;
+    // if CSS, process its internal urls later
+    return localPath;
+  }catch(e){
+    log("  ↳ não consegui baixar: "+absUrl);
+    state.fileMap[absUrl]=absUrl; // keep original
+    return absUrl;
+  }
+}
+
+async function processCssAssets(){
+  var cssFiles=state.files.filter(function(f){ return f.path.indexOf("assets/css/")===0; });
+  for(var i=0;i<cssFiles.length;i++){
+    var f=cssFiles[i];
+    try{
+      var text=await f.blob.text();
+      var urlRegex=/url\(\s*['"]?([^'")]+)['"]?\s*\)/g;
+      var matches=[], m;
+      while((m=urlRegex.exec(text))!==null){ if(m[1] && m[1].indexOf("data:")!==0) matches.push(m[1]); }
+      for(var j=0;j<matches.length;j++){
+        try{
+          var abs=new URL(matches[j], f.url).href;
+          if($("optImages").checked || $("optFonts").checked){
+            var local=await downloadAsset(abs, f.url);
+            if(local && local!==abs){
+              // relative from css folder to asset: ../img/xxx etc
+              var rel=local.replace("assets/","../");
+              text=text.split(matches[j]).join(rel);
+            }
+          }
+        }catch(e){}
+      }
+      // also @import
+      f.blob=new Blob([text],{type:"text/css"});
+      f.size=f.blob.size;
+    }catch(e){}
+  }
+}
+
+function collectFromDoc(doc, baseUrl){
+  var assets=[]; // {abs, kind}
+  var seen={};
+  function add(raw, kind){
+    if(!raw) return;
+    raw=raw.trim();
+    if(!raw || raw.indexOf("data:")===0 || raw.indexOf("javascript:")===0 || raw==="#") return;
+    try{
+      var abs=new URL(raw, baseUrl).href;
+      if(!seen[abs]){ seen[abs]=true; assets.push({abs:abs, kind:kind, raw:raw}); }
+    }catch(e){}
+  }
+  if($("optCss").checked){
+    doc.querySelectorAll('link[rel="stylesheet"]').forEach(function(el){ add(el.getAttribute("href"),"css"); });
+    doc.querySelectorAll('link[rel="preload"][as="style"]').forEach(function(el){ add(el.getAttribute("href"),"css"); });
+  }
+  if($("optJs").checked){
+    doc.querySelectorAll("script[src]").forEach(function(el){ add(el.getAttribute("src"),"js"); });
+  }
+  if($("optImages").checked){
+    doc.querySelectorAll("img[src]").forEach(function(el){ add(el.getAttribute("src"),"img"); });
+    doc.querySelectorAll("img[srcset], source[srcset]").forEach(function(el){
+      var ss=el.getAttribute("srcset")||"";
+      ss.split(",").forEach(function(part){ var u=part.trim().split(/\s+/)[0]; if(u) add(u,"img"); });
+    });
+    doc.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(function(el){ add(el.getAttribute("href"),"img"); });
+    doc.querySelectorAll("source[src], video[src], video[poster]").forEach(function(el){ add(el.getAttribute("src")||el.getAttribute("poster"),"img"); });
+  }
+  // inline style url()
+  doc.querySelectorAll("[style]").forEach(function(el){
+    var s=el.getAttribute("style")||""; var re=/url\(\s*['"]?([^'")]+)['"]?\s*\)/g, mm;
+    while((mm=re.exec(s))!==null) add(mm[1],"img");
+  });
+  return assets;
+}
+
+function rewriteDoc(doc, assetMap, baseUrl){
+  function rw(raw){
+    if(!raw) return raw;
+    try{ var abs=new URL(raw.trim(), baseUrl).href; return assetMap[abs]||raw; }catch(e){ return raw; }
+  }
+  doc.querySelectorAll('link[rel="stylesheet"], link[rel="preload"][as="style"]').forEach(function(el){ var v=el.getAttribute("href"); if(v) el.setAttribute("href", rw(v)); });
+  doc.querySelectorAll("script[src]").forEach(function(el){ var v=el.getAttribute("src"); if(v) el.setAttribute("src", rw(v)); });
+  doc.querySelectorAll("img[src]").forEach(function(el){ var v=el.getAttribute("src"); if(v) el.setAttribute("src", rw(v)); });
+  doc.querySelectorAll("img[srcset], source[srcset]").forEach(function(el){
+    var ss=el.getAttribute("srcset"); if(!ss) return;
+    var parts=ss.split(",").map(function(p){ var bits=p.trim().split(/\s+/); bits[0]=rw(bits[0]); return bits.join(" "); });
+    el.setAttribute("srcset", parts.join(", "));
+  });
+  doc.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(function(el){ var v=el.getAttribute("href"); if(v) el.setAttribute("href", rw(v)); });
+  // add base comment
+  var comment=doc.createComment(" Clonado com Clonador de Site em "+new Date().toLocaleString("pt-BR")+" - Original: "+baseUrl+" ");
+  if(doc.documentElement) doc.documentElement.insertBefore(comment, doc.documentElement.firstChild);
+  return "<!doctype html>\n"+doc.documentElement.outerHTML;
+}
+
+async function buildPreviewHtml(originalHtml, baseUrl){
+  try{
+    var parser=new DOMParser(); var doc=parser.parseFromString(originalHtml,"text/html");
+    // inline CSS files content for preview
+    var cssFiles=state.files.filter(function(f){ return f.path.indexOf("assets/css/")===0; });
+    var cssText="";
+    for(var i=0;i<cssFiles.length;i++){ try{ cssText+=await cssFiles[i].blob.text()+"\n"; }catch(e){} }
+    // make image urls absolute for preview
+    doc.querySelectorAll("img").forEach(function(img){
+      var src=img.getAttribute("src");
+      if(src && src.indexOf("assets/")===0){
+        // find original
+        for(var k in state.fileMap){ if(state.fileMap[k]===src){ img.setAttribute("src",k); break; } }
+      }
+    });
+    doc.querySelectorAll('link[rel="stylesheet"]').forEach(function(el){ el.remove(); });
+    doc.querySelectorAll("script").forEach(function(el){ el.remove(); });
+    var style=doc.createElement("style"); style.textContent=cssText;
+    if(doc.head) doc.head.appendChild(style);
+    return "<!doctype html>\n"+doc.documentElement.outerHTML;
+  }catch(e){ return originalHtml; }
+}
+
+async function crawlInternalPages(mainDoc, baseUrl, depth){
+  if(depth===0) return [];
+  var maxPages = depth===1 ? 8 : 20;
+  var origin=new URL(baseUrl).origin;
+  var links=new Set();
+  mainDoc.querySelectorAll("a[href]").forEach(function(a){
+    try{
+      var abs=new URL(a.getAttribute("href"), baseUrl).href;
+      var u=new URL(abs);
+      if(u.origin===origin && (u.pathname.endsWith(".html")||u.pathname.endsWith("/")||u.pathname.indexOf(".")===-1)){
+        // clean hash
+        u.hash=""; links.add(u.href);
+      }
+    }catch(e){}
+  });
+  links.delete(baseUrl);
+  var list=Array.from(links).slice(0,maxPages);
+  var extraPages=[];
+  for(var i=0;i<list.length;i++){
+    try{
+      log("Buscando página interna "+(i+1)+"/"+list.length+": "+list[i]);
+      var html=await fetchWithProxy(list[i], false);
+      var parser=new DOMParser(); var doc=parser.parseFromString(html,"text/html");
+      var assets=collectFromDoc(doc, list[i]);
+      for(var j=0;j<assets.length;j++){ await downloadAsset(assets[j].abs, list[i]); }
+      var rewritten=rewriteDoc(doc, state.fileMap, list[i]);
+      var pathName=new URL(list[i]).pathname;
+      var fileName=sanitizeName(pathName==="/"?"index-2.html":pathName);
+      if(!fileName.endsWith(".html")) fileName+= ".html";
+      var localPath=uniquePath("pages/", fileName);
+      var blob=new Blob([rewritten],{type:"text/html"});
+      state.files.push({path:localPath, blob:blob, size:blob.size, type:"text/html", url:list[i]});
+      extraPages.push(localPath);
+    }catch(e){ log("  ↳ página ignorada (erro): "+list[i]); }
+  }
+  return extraPages;
+}
+
+function loadScriptOnce(src){
+  return new Promise(function(resolve,reject){
+    var s=document.createElement("script"); s.src=src; s.onload=function(){resolve(true)}; s.onerror=function(){reject(new Error("script falhou: "+src))};
+    document.head.appendChild(s);
+  });
+}
+async function ensureJSZip(){
+  if(typeof JSZip!=="undefined") return true;
+  var cdns=["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js","https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"];
+  for(var i=0;i<cdns.length;i++){ try{ await loadScriptOnce(cdns[i]); if(typeof JSZip!=="undefined") return true; }catch(e){} }
+  return typeof JSZip!=="undefined";
+}
+async function generateZip(){
+  var okZip=await ensureJSZip();
+  if(!okZip) throw new Error("Biblioteca do ZIP não carregou (sem conexão com o CDN)");
+  var zip=new JSZip();
+  // main html file already in state? We'll add separately
+  zip.file("index.html", state.mainHtml);
+  state.files.forEach(function(f){ zip.file(f.path, f.blob); });
+  // README
+  var readme="CLONE DE: "+state.mainUrl+"\nData: "+new Date().toLocaleString("pt-BR")+"\nArquivos: "+(state.files.length+1)+"\n\nCOMO ABRIR:\n1. Extraia este ZIP\n2. Abra index.html no navegador\n\nCOMO CONTINUAR EM OUTRO EDITOR / COM OUTRO DESENVOLVEDOR:\n1. Extraia o ZIP e abra a PASTA inteira no editor (ex.: VS Code > File > Open Folder)\n2. Edite index.html e os arquivos em assets/css/, assets/js/ e assets/img/ — os caminhos ja sao locais\n3. Para criar um projeto novo a partir deste: copie index.html + a pasta assets/ para uma pasta vazia e desenvolva em cima — modifique e altere o que quiser\n4. O arquivo site-arquivo-unico.html (se existir na pasta) e a versao em 1 arquivo so, com CSS embutido, pra comecar rapido\n5. Para publicar: suba esta mesma pasta/ZIP no host que quiser (Vercel, Netlify, GitHub Pages, etc.)\n\nESTRUTURA:\nindex.html\nassets/css/  assets/js/  assets/img/  assets/fonts/\npages/ (paginas internas, se houver)\n\nGerado com Clonador de Site (no navegador, via proxies publicos). Use como base/estudo; nao republique marca ou conteudo de terceiros como seu.\n";
+  zip.file("LEIA-ME.txt", readme);
+  var blob=await zip.generateAsync({type:"blob"});
+  state.zipBlob=blob;
+  return blob;
+}
+
+function renderResults(){
+  var totalSize=state.files.reduce(function(s,f){return s+f.size;},0)+ new Blob([state.mainHtml]).size;
+  $("statFiles").textContent=state.files.length+1;
+  $("statSize").textContent=formatBytes(totalSize);
+  $("statPages").textContent=state.pagesCount;
+  var elapsed=((Date.now()-state.startTime)/1000).toFixed(1).replace(".",",");
+  $("statTime").textContent=elapsed+"s";
+  $("statsBox").classList.add("show");
+  $("resultsBox").classList.add("show");
+  $("fileCountBadge").textContent="("+(state.files.length+1)+")";
+  // file list
+  var listEl=$("fileList"); listEl.innerHTML="";
+  var allFiles=[{path:"index.html", size:new Blob([state.mainHtml]).size, type:"text/html", blob:new Blob([state.mainHtml],{type:"text/html"}), url:state.mainUrl}].concat(state.files);
+  allFiles.forEach(function(f){
+    var row=document.createElement("div"); row.className="file-row";
+    row.innerHTML='<div class="file-ic">'+iconFor(f.path)+'</div><div class="file-meta"><strong></strong><span></span></div>';
+    row.querySelector("strong").textContent=f.path;
+    row.querySelector("span").textContent=formatBytes(f.size)+(f.type?" • "+f.type:"");
+    var actions=document.createElement("div"); actions.className="file-actions";
+    if(isTextFile(f)){
+      var copyBtn=document.createElement("button"); copyBtn.className="btn btn-dark"; copyBtn.textContent="Copiar";
+      copyBtn.addEventListener("click", async function(){
+        try{ var txt=await f.blob.text(); await copyText(txt, "✓ "+f.path+" copiado!"); }catch(e){ showToast("Não consegui copiar este arquivo."); }
+      });
+      actions.appendChild(copyBtn);
+    }
+    var btn=document.createElement("button"); btn.className="btn btn-outline"; btn.textContent="Baixar";
+    btn.addEventListener("click", function(){ downloadBlob(f.blob, f.path.split("/").pop()); });
+    actions.appendChild(btn);
+    row.appendChild(actions);
+    listEl.appendChild(row);
+  });
+  $("codeBox").textContent=state.mainHtml.slice(0,120000)+(state.mainHtml.length>120000?"\n\n<!-- ... código truncado na visualização, baixe o ZIP para o completo -->":"");
+  $("openOriginalBtn").href=state.mainUrl;
+}
+
+/* ===== Sites clonados salvos (lista nesta sessão, sem reclonar) ===== */
+var savedClones=[];
+var savedSeq=0;
+function getCloneTitle(html, fallback){
+  try{ var d=new DOMParser().parseFromString(html||"","text/html"); var t=(d.title||"").trim(); if(t) return t; }catch(e){}
+  return fallback||"Site clonado";
+}
+function saveCurrentClone(previewHtml){
+  if(!state.mainHtml) return;
+  var entry={
+    id:++savedSeq,
+    name:getCloneTitle(state.mainHtml, state.domain||state.mainUrl),
+    url:state.mainUrl,
+    domain:state.domain,
+    date:new Date(),
+    mainHtml:state.mainHtml,
+    previewHtml:previewHtml||state.mainHtml,
+    files:state.files.slice(),
+    fileMap:Object.assign({}, state.fileMap),
+    zipBlob:state.zipBlob,
+    pagesCount:state.pagesCount,
+    elapsedSec:Math.max(1, Math.round((Date.now()-state.startTime)/1000))
+  };
+  savedClones.unshift(entry);
+  renderSavedClones();
+  log("📚 Salvo na lista de sites clonados: "+entry.name);
+}
+function renderSavedClones(){
+  var listEl=$("savedList"); if(!listEl) return;
+  var empty=$("savedEmpty");
+  if(empty) empty.style.display=savedClones.length?"none":"block";
+  listEl.innerHTML="";
+  savedClones.forEach(function(entry){
+    var totalSize=entry.files.reduce(function(s,f){return s+f.size;},0)+new Blob([entry.mainHtml]).size;
+    var row=document.createElement("div"); row.className="saved-row";
+    row.innerHTML='<div class="saved-ic">🌐</div><div class="saved-meta"><strong></strong><a target="_blank" rel="noopener"></a><span></span></div>';
+    row.querySelector("strong").textContent=entry.name;
+    var link=row.querySelector("a"); link.href=entry.url; link.textContent=entry.url;
+    row.querySelector("span").textContent="Clonado em "+entry.date.toLocaleString("pt-BR")+" • "+(entry.files.length+1)+" arquivos • "+formatBytes(totalSize)+(entry.pagesCount>1?" • "+entry.pagesCount+" páginas":"");
+    var actions=document.createElement("div"); actions.className="saved-actions";
+    var previewBtn=document.createElement("button"); previewBtn.className="btn btn-primary"; previewBtn.textContent="▶ Ver preview";
+    previewBtn.addEventListener("click", function(){ restoreSavedClone(entry.id, true); });
+    var openBtn=document.createElement("button"); openBtn.className="btn btn-dark"; openBtn.textContent="Abrir preview no ar ↗";
+    openBtn.addEventListener("click", function(){
+      var blob=new Blob([entry.previewHtml],{type:"text/html"});
+      var u=URL.createObjectURL(blob);
+      window.open(u, "_blank");
+      setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
+    });
+    var zipBtn=document.createElement("button"); zipBtn.className="btn btn-outline"; zipBtn.textContent="📦 Baixar ZIP";
+    zipBtn.addEventListener("click", async function(){
+      restoreSavedClone(entry.id, false);
+      await downloadZipNow();
+    });
+    var delBtn=document.createElement("button"); delBtn.className="btn btn-outline"; delBtn.textContent="Remover";
+    delBtn.addEventListener("click", function(){
+      savedClones=savedClones.filter(function(x){ return x.id!==entry.id; });
+      renderSavedClones();
+      showToast("Clone removido da lista.");
+    });
+    actions.appendChild(previewBtn); actions.appendChild(openBtn); actions.appendChild(zipBtn); actions.appendChild(delBtn);
+    row.appendChild(actions);
+    listEl.appendChild(row);
+  });
+}
+function restoreSavedClone(id, scroll){
+  var entry=null;
+  savedClones.forEach(function(x){ if(x.id===id) entry=x; });
+  if(!entry) return;
+  state={files:entry.files.slice(), fileMap:Object.assign({}, entry.fileMap), mainHtml:entry.mainHtml, mainUrl:entry.url, domain:entry.domain, zipBlob:entry.zipBlob, startTime:Date.now()-(entry.elapsedSec*1000), pagesCount:entry.pagesCount};
+  renderResults();
+  $("previewFrame").srcdoc=entry.previewHtml;
+  // garante a aba Preview ativa
+  document.querySelectorAll(".tab").forEach(function(x){ x.classList.toggle("active", x.getAttribute("data-tab")==="preview"); });
+  document.querySelectorAll(".tabpane").forEach(function(x){ x.classList.toggle("active", x.id==="pane-preview"); });
+  if(scroll!==false) $("resultsBox").scrollIntoView({behavior:"smooth", block:"start"});
+  showToast("✓ Preview de "+entry.name+" aberto — sem precisar clonar de novo.");
+}
+
+document.querySelectorAll(".chip-btn").forEach(function(b){
+  b.addEventListener("click", function(){ $("urlInput").value=b.getAttribute("data-url").replace("https://",""); $("urlInput").focus(); });
+});
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active");});
+    document.querySelectorAll(".tabpane").forEach(function(x){x.classList.remove("active");});
+    t.classList.add("active");
+    $("pane-"+t.getAttribute("data-tab")).classList.add("active");
+  });
+});
+
+$("cloneForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var raw=$("urlInput").value;
+  var url=normalizeUrl(raw);
+  if(!url){ alertMsg("URL inválida. Cole um endereço como exemplo.com ou https://exemplo.com"); return; }
+  // reset
+  state={files:[], fileMap:{}, mainHtml:"", mainUrl:url, domain:"", zipBlob:null, startTime:Date.now(), pagesCount:1};
+  try{ state.domain=new URL(url).hostname; }catch(err){}
+  $("progressBox").classList.add("show");
+  $("logBox").innerHTML=""; $("resultsBox").classList.remove("show"); $("statsBox").classList.remove("show");
+  $("cloneBtn").disabled=true; $("cloneBtn").textContent="Clonando…";
+  setProgress(5,"Buscando página principal…");
+  log("Iniciando clone de "+url, true);
+
+  var recreated=false;
+  try{
+    var result=null;
+    try{ result=await fetchMainHtmlRobust(url); }
+    catch(firstErr){
+      if(!($("optRecreate") && $("optRecreate").checked)) throw firstErr;
+      log("Todas as rotas bloquearam. Recriando do zero…", true);
+      setProgress(30,"Site bloqueou — recriando do zero…");
+      var rec=await recreateFromScratch(url, firstErr.message||"bloqueio");
+      result={html:rec.html, sourceUrl:url, via:"recriação do zero"}; recreated=true;
+    }
+    var html=result.html;
+    state.mainUrl=result.sourceUrl||url;
+    if(recreated) state.pagesCount=1;
+    log("✓ HTML obtido via "+result.via+" ("+formatBytes(new Blob([html]).size)+")"+(recreated?" — versão recriada, estrutura nova e editável":""));
+    setProgress(22,"Analisando HTML, CSS e imagens…");
+
+    var parser=new DOMParser(); var doc=parser.parseFromString(html,"text/html");
+    var assets=recreated ? [] : collectFromDoc(doc, url);
+    if(recreated) log("Recriação: imagens e links ficam apontando para as URLs públicas originais — sem baixar arquivos bloqueados de novo.");
+    else log("Encontrados "+assets.length+" arquivos ligados à página.");
+
+    // download assets with concurrency-ish sequential for reliability + progress
+    for(var i=0;i<assets.length;i++){
+      var pct=22+ Math.round(((i+1)/Math.max(assets.length,1))*48);
+      setProgress(pct,"Baixando arquivos "+(i+1)+" de "+assets.length+"…");
+      log("↓ "+assets[i].abs);
+      await downloadAsset(assets[i].abs, url);
+    }
+    setProgress(72,"Processando CSS (fontes e imagens internas)…");
+    await processCssAssets();
+
+    // rewrite main doc (need fresh parse because doc was mutated? parse again)
+    var doc2=parser.parseFromString(html,"text/html");
+    // crawl internal before rewriting main links? collect extra pages
+    var depth=recreated ? 0 : (parseInt($("depthSelect").value,10)||0);
+    var extra=[];
+    if(depth>0){
+      setProgress(80,"Buscando páginas internas…");
+      extra=await crawlInternalPages(doc2, url, depth);
+      state.pagesCount=1+extra.length;
+    }
+    setProgress(86,"Reescrevendo links para uso offline…");
+    var docMain=parser.parseFromString(html,"text/html");
+    state.mainHtml=rewriteDoc(docMain, state.fileMap, url);
+
+    setProgress(92,"Gerando preview e ZIP…");
+    var previewHtml=recreated ? state.mainHtml : await buildPreviewHtml(html, url);
+    $("previewFrame").srcdoc=previewHtml;
+    // Versão arquivo único: HTML com CSS embutido, pra abrir em qualquer lugar
+    if($("optSingleFile") && $("optSingleFile").checked){
+      try{ var single=await buildPreviewHtml(html, url); if(recreated) single=state.mainHtml; var sb=new Blob([single],{type:"text/html"}); state.files.push({path:"site-arquivo-unico.html", blob:sb, size:sb.size, type:"text/html", url:url}); log("✓ Versão arquivo único gerada: site-arquivo-unico.html"); }catch(e){}
+    }
+    try{ await generateZip(); }catch(zipErr){ log("⚠️ Não consegui montar o ZIP agora ("+zipErr.message+"). O clone está pronto abaixo: use 'Baixar só o HTML' ou 'Copiar HTML'. Toque em 'Baixar ZIP completo' para tentar de novo."); state.zipBlob=null; }
+    setProgress(100, recreated?"Site recriado do zero!":"Clone concluído!");
+    log("✅ Pronto! "+(state.files.length+1)+" arquivos"+(state.zipBlob?" • ZIP de "+formatBytes(state.zipBlob.size):"")+(recreated?" • RECRIADO DO ZERO (original bloqueou)":""), true);
+    renderResults();
+    saveCurrentClone(previewHtml);
+    $("resultsBox").scrollIntoView({behavior:"smooth", block:"start"});
+  }catch(err){
+    console.error(err);
+    // Última tentativa: mesmo com erro inesperado, entrega uma recriação
+    if($("optRecreate") && $("optRecreate").checked && !state.mainHtml){
+      try{
+        log("Erro na cópia direta — forçando recriação do zero como último recurso…", true);
+        var rec2=await recreateFromScratch(url, err.message||"erro");
+        state.mainHtml=rec2.html; state.mainUrl=url;
+        $("previewFrame").srcdoc=rec2.html;
+        try{ await generateZip(); }catch(zipErr2){ state.zipBlob=null; }
+        renderResults();
+        saveCurrentClone(rec2.html);
+        setProgress(100,"Site recriado do zero!");
+        log("✅ Pronto! Recriação entregue"+(state.zipBlob?" no ZIP ("+formatBytes(state.zipBlob.size)+")":" abaixo — baixe o HTML ou copie o código"), true);
+        $("resultsBox").scrollIntoView({behavior:"smooth", block:"start"});
+      }catch(e2){
+        setProgress(100,"Não foi possível nem recriar");
+        log("❌ Erro: "+(err && err.message ? err.message : err), true);
+        log("Confira a URL e a conexão. Conteúdo que exige login/senha não é público e não pode ser copiado — nesses casos nem a recriação tem acesso ao que está atrás do login.");
+      }
+    } else {
+      setProgress(100,"Falhou para este site");
+      log("❌ Erro: "+(err && err.message ? err.message : err), true);
+      log("Ative 'Se bloquear, recriar do zero' e tente de novo — assim ele sempre entrega um site, mesmo bloqueado.");
+    }
+  }finally{
+    $("cloneBtn").disabled=false; $("cloneBtn").textContent="⬇ Clonar site";
+  }
+});
+
+function alertMsg(msg){
+  var box=$("progressBox"); box.classList.add("show"); $("logBox").innerHTML=""; log("⚠️ "+msg,true); setProgress(0,msg);
+}
+
+async function downloadZipNow(){
+  if(!state.mainHtml){ showToast("Clone um site primeiro."); return; }
+  if(!state.zipBlob){ await generateZip(); }
+  if(!state.zipBlob){ showToast("Não consegui gerar o ZIP agora — tente Baixar só o HTML."); return; }
+  downloadBlob(state.zipBlob, (state.domain||"site")+"-clone.zip");
+  showToast("✓ ZIP baixado — extraia e abra a pasta no seu editor.");
+}
+function downloadMainHtml(){
+  if(!state.mainHtml){ showToast("Clone um site primeiro."); return; }
+  downloadBlob(new Blob([state.mainHtml],{type:"text/html"}), "index.html");
+}
+async function downloadSingleNow(){
+  var html=await getSingleFileHtml();
+  if(!html){ showToast("Clone um site primeiro."); return; }
+  downloadBlob(new Blob([html],{type:"text/html"}), "site-arquivo-unico.html");
+  showToast("✓ Arquivo único baixado — 1 HTML pra editar onde quiser.");
+}
+$("downloadZipBtn").addEventListener("click", downloadZipNow);
+var _ez=$("exportZipBtn"); if(_ez) _ez.addEventListener("click", downloadZipNow);
+$("downloadHtmlBtn").addEventListener("click", downloadMainHtml);
+var _dh2=$("downloadHtmlBtn2"); if(_dh2) _dh2.addEventListener("click", downloadMainHtml);
+$("downloadSingleBtn").addEventListener("click", downloadSingleNow);
+var _es=$("exportSingleBtn"); if(_es) _es.addEventListener("click", downloadSingleNow);
+
+async function copyMainHtml(btn){
+  if(!state.mainHtml){ showToast("Clone um site primeiro."); return; }
+  var ok=await copyText(state.mainHtml, "✓ HTML completo copiado ("+formatBytes(new Blob([state.mainHtml]).size)+") — cole num index.html novo e continue dali.");
+  if(ok && btn){ var old=btn.textContent; btn.textContent="✓ Copiado!"; setTimeout(function(){ btn.textContent=old; },1800); }
+}
+$("copyHtmlBtn").addEventListener("click", function(){ copyMainHtml(this); });
+var _ch2=$("copyHtmlBtn2"); if(_ch2) _ch2.addEventListener("click", function(){ copyMainHtml(this); });
+var _ech=$("exportCopyHtmlBtn"); if(_ech) _ech.addEventListener("click", function(){ copyMainHtml(this); });
+
+var _ccss=$("copyCssBtn"); if(_ccss) _ccss.addEventListener("click", async function(){
+  var css=await getAllCssText();
+  if(!css){ showToast("Este clone não tem arquivos CSS separados — o estilo pode estar embutido no HTML/arquivo único."); return; }
+  await copyText(css, "✓ CSS copiado ("+formatBytes(new Blob([css]).size)+")!");
+});
+var _cjs=$("copyJsBtn"); if(_cjs) _cjs.addEventListener("click", async function(){
+  var js=await getAllJsText();
+  if(!js){ showToast("Este clone não tem arquivos JS separados pra copiar."); return; }
+  await copyText(js, "✓ JS copiado ("+formatBytes(new Blob([js]).size)+")!");
+});
+var _call=$("copyAllTextBtn"); if(_call) _call.addEventListener("click", async function(){
+  if(!state.mainHtml){ showToast("Clone um site primeiro."); return; }
+  var css=await getAllCssText(); var js=await getAllJsText();
+  var all="<!-- ===== index.html ===== -->\n"+state.mainHtml+(css?"\n\n/* ===== CSS ===== */\n"+css:"")+(js?"\n\n// ===== JS =====\n"+js:"");
+  await copyText(all, "✓ Tudo copiado: HTML + CSS + JS ("+formatBytes(new Blob([all]).size)+")!");
+});
+var _csingle=$("copySingleBtn"); if(_csingle) _csingle.addEventListener("click", async function(){
+  var html=await getSingleFileHtml();
+  if(!html){ showToast("Clone um site primeiro."); return; }
+  await copyText(html, "✓ Arquivo único copiado — cole num .html e edite onde quiser.");
+});
+var _cstruct=$("exportStructureBtn"); if(_cstruct) _cstruct.addEventListener("click", async function(){
+  if(!state.mainHtml){ showToast("Clone um site primeiro."); return; }
+  await copyText(getStructureText(), "✓ Estrutura de arquivos copiada!");
+});
+var _gofiles=$("goFilesBtn"); if(_gofiles) _gofiles.addEventListener("click", function(){
+  var tab=document.querySelector('.tab[data-tab="files"]'); if(tab) tab.click();
+  var rb=$("resultsBox"); if(rb) rb.scrollIntoView({behavior:"smooth", block:"start"});
+});
+</script>
+<script>
+// ===== Chave de acesso única — mesma chave dos dois projetos =====
+// A chave em si não fica escrita neste arquivo: guardamos só o hash SHA-256
+// dela e comparamos o hash do que foi digitado. É uma trava de conveniência
+// numa página estática (sem servidor) — não é autenticação de verdade.
+(function(){
+  var ACCESS_HASH="5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e";
+  var gate=document.getElementById("accessGate");
+  var form=document.getElementById("gateForm");
+  var input=document.getElementById("gateInput");
+  var errorBox=document.getElementById("gateError");
+  var logoutBtns=document.querySelectorAll(".logout-btn");
+  async function hashText(text){
+    if(window.crypto && crypto.subtle && window.TextEncoder){
+      var buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+    }
+    return "";
+  }
+  function lockApp(){
+    document.body.classList.add("is-locked");
+    if(input){ input.value=""; }
+    if(errorBox){ errorBox.hidden=true; }
+    if(input){ try{ input.focus(); }catch(e){} }
+    window.scrollTo(0,0);
+  }
+  function unlockApp(){
+    document.body.classList.remove("is-locked");
+    if(errorBox){ errorBox.hidden=true; }
+    var urlInput=document.getElementById("urlInput");
+    if(urlInput){ try{ urlInput.focus(); }catch(e){} }
+  }
+  if(form){
+    form.addEventListener("submit", async function(e){
+      e.preventDefault();
+      var value=(input && input.value ? input.value : "").trim();
+      var digest="";
+      try{ digest=await hashText(value); }catch(err){ digest=""; }
+      if(digest && digest===ACCESS_HASH){
+        unlockApp();
+        if(typeof showToast==="function") showToast("✓ Acesso liberado. Bem-vindo, Samuel!");
+      }else{
+        if(errorBox){ errorBox.hidden=false; }
+        if(input){ input.value=""; try{ input.focus(); }catch(err){} }
+      }
+    });
+  }
+  if(input){
+    input.addEventListener("input", function(){ if(errorBox) errorBox.hidden=true; });
+    try{ input.focus(); }catch(e){}
+  }
+  logoutBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      lockApp();
+      if(typeof showToast==="function") showToast("Você saiu — digite a chave para entrar de novo.");
+    });
+  });
+})();
+</script>
+</body>
+</html>
